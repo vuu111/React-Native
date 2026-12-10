@@ -1,8 +1,9 @@
 # Pre-test E1 · React Native — Ghi nhớ nhanh
 
 ## 1. Thông tin bài thực hành
-- **Mã sinh viên ẩn danh:** [Điền mã của bạn, ví dụ: SV001]
-- **Mã lớp:** [Điền mã lớp của bạn, ví dụ: CDCNTT18B]
+- **Tên sinh viên : TRẦN HUỲNH VŨ
+- **Mã sinh viên : CDCNTT18B33
+- **Mã lớp       : CDCNTT18B
 - **Ngày thực hiện:** 10/12/2026
 - **Môi trường phát triển:** Expo Snack
 - **Ngôn ngữ:** JavaScript
