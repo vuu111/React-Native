@@ -1,9 +1,9 @@
 # Pre-test E1 · React Native — Ghi nhớ nhanh
 
 ## 1. Thông tin bài thực hành
-- **Tên sinh viên : TRẦN HUỲNH VŨ
-- **Mã sinh viên : CDCNTT18B33
-- **Mã lớp       : CDCNTT18B
+- **Tên sinh viên:** TRẦN HUỲNH VŨ
+- **Mã sinh viên:** CDCNTT18B33
+- **Mã lớp:** CDCNTT18B
 - **Ngày thực hiện:** 12/12/2026
 - **Môi trường phát triển:** Expo Snack
 - **Ngôn ngữ:** JavaScript
@@ -42,20 +42,19 @@
 ## 4. Cấu trúc thư mục dự án
 
 ```text
-react-native-pretest/
+pretest/
 ├── App.js
 ├── README.md
 ├── TRA_LOI.md
-└── evidence/
-    ├── KetQua_Luu.png
-    └── KetQua_Xoa.png
+├── 1796865633170_332827545643105187_4966533271515007441_c27b8526cb78a689c7aadcb3497f54ae.jpg
+└── 1796865691528_332827545643105187_4966533271515007441_ba803db3ebb692755bf5fafbdcf63317.jpg
 ```
 
 **Mô tả tệp:**
 - `App.js`: Chứa mã nguồn chính của ứng dụng.
 - `README.md`: Giới thiệu và hướng dẫn sử dụng, chạy dự án.
 - `TRA_LOI.md`: Trình bày nội dung phân tích, sửa lỗi và kiểm thử trả lời câu hỏi.
-- `evidence/`: Lưu trữ hình ảnh minh chứng kết quả thực hiện.
+- Hai tệp `.jpg`: Hình ảnh minh chứng kết quả chạy thử nghiệm chức năng **Lưu** và **Xóa**.
 
 ---
 
@@ -84,7 +83,7 @@ Mở trình duyệt web và truy cập: `https://snack.expo.dev/`
 ## 6. Minh chứng kết quả chạy thử
 
 ### Kết quả sau khi nhấn Lưu
-![Kết quả Lưu](evidence/KetQua_Luu.png)
+![Kết quả Lưu](1796865633170_332827545643105187_4966533271515007441_c27b8526cb78a689c7aadcb3497f54ae.jpg)
 
 ### Kết quả sau khi nhấn Xóa
-![Kết quả Xóa](evidence/KetQua_Xoa.png)
+![Kết quả Xóa](1796865691528_332827545643105187_4966533271515007441_ba803db3ebb692755bf5fafbdcf63317.jpg)
