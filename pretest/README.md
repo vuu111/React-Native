@@ -4,7 +4,7 @@
 - **Tên sinh viên : TRẦN HUỲNH VŨ
 - **Mã sinh viên : CDCNTT18B33
 - **Mã lớp       : CDCNTT18B
-- **Ngày thực hiện:** 10/12/2026
+- **Ngày thực hiện:** 12/12/2026
 - **Môi trường phát triển:** Expo Snack
 - **Ngôn ngữ:** JavaScript
 - **Loại ứng dụng:** React Native
