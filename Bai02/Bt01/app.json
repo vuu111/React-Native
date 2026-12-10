@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "MyApp_V2",
+    "slug": "myapp_v2",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"]
+  }
+}
