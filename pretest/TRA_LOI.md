@@ -1,9 +1,10 @@
 # Pre-test E1 · React Native — Câu trả lời
 
 ## THÔNG TIN BÀI LÀM
-- **Mã sinh viên ẩn danh:** [Điền mã của bạn, ví dụ: SV001]
-- **Ngày thực hiện:** 10/12/2026
-- **Mã lớp (tùy chọn):** [Điền mã lớp của bạn]
+- **tên sinh viên: TRẦN HUỲNH VŨ
+- **Mã sinh viên: CDCNTT18B33
+- **Ngày thực hiện:** 12/12/2026
+- **Mã lớp : CDCNTT18B
 - **Môi trường lập trình:** Expo Snack
 
 ---
