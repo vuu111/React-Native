@@ -1,8 +1,8 @@
 # Pre-test E1 · React Native — Ghi nhớ nhanh
 
 ## 1. Thông tin bài thực hành
-- **Mã sinh viên / Họ và tên:** [Điền mã sinh viên ẩn danh của bạn, ví dụ: SV001]
-- **Mã lớp:** [Điền mã lớp của bạn, ví dụ: CNTT-K...]
+- **Mã sinh viên ẩn danh:** [Điền mã của bạn, ví dụ: SV001]
+- **Mã lớp:** [Điền mã lớp của bạn, ví dụ: CDCNTT18B]
 - **Ngày thực hiện:** 10/12/2026
 - **Môi trường phát triển:** Expo Snack
 - **Ngôn ngữ:** JavaScript
@@ -74,7 +74,7 @@ Mở trình duyệt web và truy cập: `https://snack.expo.dev/`
 - Kiểm tra hiển thị giao diện ban đầu (`"Chưa lưu nội dung"`).
 
 ### Bước 4: Thử nghiệm chức năng
-- Nhập một đoạn văn bản bất kỳ (ví dụ `"  Hoc React Native  "`), nhấn **Lưu** để kiểm tra kết quả.
+- Nhập một đoạn văn bản bất kỳ (ví dụ `cdcntt18b` hoặc `"  Hoc React Native  "`), nhấn **Lưu** để kiểm tra kết quả.
 - Thử lưu nội dung rỗng hoặc chỉ chứa khoảng trắng (`"   "`).
 - Nhấn **Xóa** để kiểm tra khả năng khôi phục trạng thái ban đầu.
 
