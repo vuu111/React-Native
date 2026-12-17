@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "GPSApp",
+    "slug": "gpsapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "GPSApp cần quyền vị trí để theo dõi tọa độ và tính quãng đường hành trình."
+      }
+    },
+    "android": {
+      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]
+    }
+  }
+}
