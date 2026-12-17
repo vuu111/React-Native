@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "ScreenApp",
+    "slug": "screenapp",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"]
+  }
+}
