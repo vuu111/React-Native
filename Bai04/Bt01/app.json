@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "SettingsApp",
+    "slug": "settingsapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android", "web"]
+  }
+}
