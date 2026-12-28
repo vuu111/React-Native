@@ -1,4 +1,4 @@
-# Pre-test E1 · React Native — Ghi nhớ nhanh
+# Bài kiểm tra · React Native — Ghi nhớ nhanh
 
 ## 1. Thông tin bài thực hành
 - **Tên sinh viên:** TRẦN HUỲNH VŨ
@@ -42,7 +42,7 @@
 ## 4. Cấu trúc thư mục dự án
 
 ```text
-pretest/
+bài kiểm tra/
 ├── App.js
 ├── README.md
 ├── TRA_LOI.md

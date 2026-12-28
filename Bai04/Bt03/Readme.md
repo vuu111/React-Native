@@ -64,9 +64,9 @@ Bai04/Bt03/
 
 ## 📷 4. HÌNH ẢNH SỰ THAY ĐỔI GIAO DIỆN CỦA CÁC COMPONENT
 
-*(Chụp ảnh giao diện thực tế sau khi chạy trên Expo Go / thiết bị ảo — gồm tab **Sinh viên**, tab **Lớp học & Thống kê**, thao tác tìm kiếm/lọc/sắp xếp và lưu vào `images/giao-dien-studentapp.png` rồi bỏ chú thích dòng bên dưới:)*
+![Minh họa thiết kế và so sánh giao diện StudentApp sử dụng expo-sqlite](images/giao-dien-studentapp.png)
 
-`<!-- ![Giao diện StudentApp sử dụng expo-sqlite](images/giao-dien-studentapp.png) -->`
+*(Hình trên là minh họa thiết kế tổng hợp từ mã nguồn `StudentApp` và số liệu `data/sampleData.js`. Bạn có thể thay bằng ảnh chụp màn hình chạy thực tế trên Expo Go nếu giảng viên yêu cầu.)*
 
 ---
 
