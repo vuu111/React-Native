@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "StudentApp",
+    "slug": "studentapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"],
+    "plugins": ["expo-sqlite"]
+  }
+}
