@@ -1,10 +1,10 @@
-# Pre-test E1 · React Native — Câu trả lời
+# Bài kiểm tra · React Native — Câu trả lời
 
 ## THÔNG TIN BÀI LÀM
-- **tên sinh viên: TRẦN HUỲNH VŨ
-- **Mã sinh viên: CDCNTT18B33
+- **Tên sinh viên:** TRẦN HUỲNH VŨ
+- **Mã sinh viên:** CDCNTT18B33
 - **Ngày thực hiện:** 12/12/2026
-- **Mã lớp : CDCNTT18B
+- **Mã lớp:** CDCNTT18B
 - **Môi trường lập trình:** Expo Snack
 
 ---
@@ -79,28 +79,38 @@
 
 ### T1 · Dữ liệu hợp lệ
 - **Dữ liệu / trạng thái ban đầu:** Ứng dụng mới mở, ô nhập rỗng (`""`), vùng kết quả hiển thị `"Chưa lưu nội dung"`.
-- **Hành động thực hiện:** Nhập chuỗi `"  Hoc React Native  "` vào ô nhập và nhấn nút **Lưu**.
-- **Kết quả mong đợi:** Vùng kết quả hiển thị `"Nội dung đã lưu: Hoc React Native"` (đã loại bỏ khoảng trắng đầu và cuối).
-- **Kết quả quan sát:** Chưa kiểm chứng *(thay bằng kết quả thực tế sau khi bạn chạy trên Expo)*
-- **Kết luận:** Chưa kiểm chứng *(chọn Đạt / Không đạt sau khi bạn chạy trên Expo)*
+- **Hành động thực hiện:** Nhập chuỗi hợp lệ (ví dụ `"cdcntt18b"` như trong ảnh minh chứng, hoặc `"  Hoc React Native  "`) vào ô nhập và nhấn nút **Lưu**.
+- **Kết quả mong đợi:** Vùng kết quả hiển thị `"Nội dung đã lưu: <giá trị>"` (đã loại bỏ khoảng trắng đầu và cuối).
+- **Kết quả quan sát:** Trong ảnh minh chứng khi nhập `"cdcntt18b"` và nhấn **Lưu**, vùng kết quả hiển thị đúng `"Nội dung đã lưu: cdcntt18b"`. *(Chưa có ảnh chụp riêng cho trường hợp có khoảng trắng đầu/cuối.)*
+- **Kết luận:** Đạt (đối với chuỗi hợp lệ `"cdcntt18b"`)
 
 ### T2 · Chuỗi rỗng
-- **Dữ liệu / trạng thái ban đầu:** Vùng kết quả đang hiển thị `"Nội dung đã lưu: Hoc React Native"`, ô nhập đang rỗng (`""`).
+- **Dữ liệu / trạng thái ban đầu:** Vùng kết quả đang hiển thị `"Nội dung đã lưu: cdcntt18b"`, ô nhập đang rỗng (`""`).
 - **Hành động thực hiện:** Không nhập gì vào ô nhập và nhấn nút **Lưu**.
-- **Kết quả mong đợi:** Không ghi đè kết quả cũ; vùng kết quả vẫn hiển thị `"Nội dung đã lưu: Hoc React Native"`.
-- **Kết quả quan sát:** Chưa kiểm chứng
+- **Kết quả mong đợi:** Không ghi đè kết quả cũ; vùng kết quả vẫn hiển thị `"Nội dung đã lưu: cdcntt18b"`.
+- **Kết quả quan sát:** Chưa kiểm chứng *(chưa có ảnh chụp riêng cho ca này)*
 - **Kết luận:** Chưa kiểm chứng
 
 ### T3 · Chuỗi chỉ có khoảng trắng
-- **Dữ liệu / trạng thái ban đầu:** Vùng kết quả đang hiển thị `"Nội dung đã lưu: Hoc React Native"`.
+- **Dữ liệu / trạng thái ban đầu:** Vùng kết quả đang hiển thị `"Nội dung đã lưu: cdcntt18b"`.
 - **Hành động thực hiện:** Nhập chuỗi `"     "` (toàn khoảng trắng) vào ô nhập và nhấn nút **Lưu**.
-- **Kết quả mong đợi:** Không ghi đè kết quả cũ; vùng kết quả vẫn giữ nguyên `"Nội dung đã lưu: Hoc React Native"`.
-- **Kết quả quan sát:** Chưa kiểm chứng
+- **Kết quả mong đợi:** Không ghi đè kết quả cũ; vùng kết quả vẫn giữ nguyên `"Nội dung đã lưu: cdcntt18b"`.
+- **Kết quả quan sát:** Chưa kiểm chứng *(chưa có ảnh chụp riêng cho ca này)*
 - **Kết luận:** Chưa kiểm chứng
 
 ### T4 · Thao tác Xóa
-- **Dữ liệu / trạng thái ban đầu:** Ô nhập đang có nội dung và vùng kết quả đang hiển thị `"Nội dung đã lưu: Hoc React Native"`.
+- **Dữ liệu / trạng thái ban đầu:** Ô nhập đang có nội dung `"cdcntt18b"` và vùng kết quả đang hiển thị `"Nội dung đã lưu: cdcntt18b"`.
 - **Hành động thực hiện:** Nhấn nút **Xóa**.
 - **Kết quả mong đợi:** Ô nhập bị làm rỗng (`""`) và vùng kết quả trở về `"Chưa lưu nội dung"`.
-- **Kết quả quan sát:** Chưa kiểm chứng
-- **Kết luận:** Chưa kiểm chứng
+- **Kết quả quan sát:** Trong ảnh minh chứng sau khi nhấn **Xóa**, ô nhập trở về trống (hiện placeholder `"Nhập nội dung cần lưu..."`) và vùng kết quả hiển thị `"Chưa lưu nội dung"`.
+- **Kết luận:** Đạt
+
+---
+
+## MINH CHỨNG KẾT QUẢ CHẠY THỬ
+
+### Kết quả sau khi nhấn Lưu (T1)
+![Kết quả Lưu](1796865633170_332827545643105187_4966533271515007441_c27b8526cb78a689c7aadcb3497f54ae.jpg)
+
+### Kết quả sau khi nhấn Xóa (T4)
+![Kết quả Xóa](1796865691528_332827545643105187_4966533271515007441_ba803db3ebb692755bf5fafbdcf63317.jpg)
