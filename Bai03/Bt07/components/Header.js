@@ -5,7 +5,9 @@ import styles from '../styles/gpsStyles';
 /**
  * Header — Thanh tiêu đề ứng dụng nhật ký hành trình GPS (GPSApp)
  */
-export default function Header({ isTracking }) {
+export default function Header({ isTracking, appState }) {
+  const isPausedInBackground = isTracking && appState !== 'active';
+
   return (
     <View style={styles.header}>
       <View style={styles.headerTopRow}>
@@ -19,25 +21,41 @@ export default function Header({ isTracking }) {
         <View
           style={[
             styles.trackingPill,
-            isTracking ? styles.trackingActive : styles.trackingIdle,
+            isPausedInBackground
+              ? styles.trackingPaused
+              : isTracking
+              ? styles.trackingActive
+              : styles.trackingIdle,
           ]}
         >
           <View
             style={[
               styles.trackingDot,
-              { backgroundColor: isTracking ? '#34D399' : '#CBD5E1' },
+              {
+                backgroundColor: isPausedInBackground
+                  ? '#FBBF24'
+                  : isTracking
+                  ? '#34D399'
+                  : '#CBD5E1',
+              },
             ]}
           />
           <Text style={styles.trackingText}>
-            {isTracking ? 'Đang ghi hành trình' : 'Đang chờ'}
+            {isPausedInBackground
+              ? 'Tạm dừng nền'
+              : isTracking
+              ? 'Đang ghi hành trình'
+              : 'Đang chờ'}
           </Text>
         </View>
       </View>
 
       <Text style={styles.headerSub}>Nhật ký hành trình GPS</Text>
-      <Text style={styles.headerMeta}>
-        expo-location · AsyncStorage · AppState · Clipboard · Alert
-      </Text>
+      <View style={styles.headerMetaRow}>
+        <Text style={styles.headerMeta}>
+          expo-location · AsyncStorage · AppState · Clipboard · Linking · Alert
+        </Text>
+      </View>
     </View>
   );
 }

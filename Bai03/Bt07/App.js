@@ -6,6 +6,7 @@ import {
   View,
   AppState,
   Alert,
+  Linking,
   Platform,
 } from 'react-native';
 import * as Location from 'expo-location';
@@ -13,9 +14,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
 
 import {
-  haversineDistanceMeters,
+  buildGoogleMapsUrl,
+  calculateAvgSpeedKmh,
   formatDistance,
+  formatDuration,
   formatTime,
+  haversineDistanceMeters,
 } from './utils/geoUtils';
 import styles from './styles/gpsStyles';
 import Header from './components/Header';
@@ -23,6 +27,7 @@ import TrackerCard from './components/TrackerCard';
 import TripHistoryCard from './components/TripHistoryCard';
 
 const TRIPS_STORAGE_KEY = '@gpsapp_trip_history';
+const MAX_PATH_POINTS = 100;
 
 const getDateLabel = () => {
   const d = new Date();
@@ -39,29 +44,47 @@ export default function App() {
   const [currentLocation, setCurrentLocation] = useState(null);
   const [isTracking, setIsTracking] = useState(false);
   const [totalDistance, setTotalDistance] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [pointsCount, setPointsCount] = useState(0);
   const [trips, setTrips] = useState([]);
   const [appState, setAppState] = useState(AppState.currentState || 'active');
-  const [statusMsg, setStatusMsg] = useState(
-    'Đang kiểm tra quyền truy cập vị trí...'
-  );
+  const [status, setStatus] = useState({
+    type: 'info',
+    text: 'Đang kiểm tra quyền truy cập vị trí...',
+  });
 
   const watchSubRef = useRef(null);
   const lastCoordRef = useRef(null);
   const tripStartTimeRef = useRef('');
+  const pathPointsRef = useRef([]);
+  const tripsRef = useRef([]);
+
+  useEffect(() => {
+    tripsRef.current = trips;
+  }, [trips]);
+
+  const showStatus = useCallback((text, type = 'info') => {
+    setStatus({ text, type });
+  }, []);
 
   // Đọc lịch sử hành trình từ AsyncStorage khi mở ứng dụng
   useEffect(() => {
     const loadTrips = async () => {
       try {
         const raw = await AsyncStorage.getItem(TRIPS_STORAGE_KEY);
-        if (raw) setTrips(JSON.parse(raw));
-      } catch (_) {}
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setTrips(parsed);
+        }
+      } catch (_) {
+        showStatus('Không thể đọc dữ liệu lịch sử từ AsyncStorage.', 'error');
+      }
     };
     loadTrips();
-  }, []);
+  }, [showStatus]);
 
-  // Lắng nghe AppState để chỉ theo dõi vị trí khi ứng dụng đang hoạt động (active)
+  // Lắng nghe AppState để chỉ theo dõi vị trí & đếm giờ khi ứng dụng hoạt động (active)
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
       setAppState(nextState);
@@ -69,12 +92,22 @@ export default function App() {
     return () => sub.remove();
   }, []);
 
+  // Bộ đếm thời lượng hành trình (tự tạm dừng khi app xuống nền)
+  useEffect(() => {
+    if (!isTracking || appState !== 'active') return undefined;
+    const timer = setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isTracking, appState]);
+
   const requestLocationPermission = useCallback(async () => {
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      setPermissionStatus(status);
-      if (status !== 'granted') {
-        setStatusMsg('Người dùng đã từ chối cấp quyền truy cập vị trí.');
+      const { status: perm } =
+        await Location.requestForegroundPermissionsAsync();
+      setPermissionStatus(perm);
+      if (perm !== 'granted') {
+        showStatus('Người dùng đã từ chối cấp quyền truy cập vị trí.', 'error');
         if (Platform.OS !== 'web') {
           Alert.alert(
             'Từ chối quyền vị trí',
@@ -94,14 +127,17 @@ export default function App() {
         timeLabel: formatTime(pos.timestamp),
       };
       setCurrentLocation(initialCoord);
-      setStatusMsg('Đã sẵn sàng ghi nhận nhật ký hành trình GPS.');
+      showStatus('Đã sẵn sàng ghi nhận nhật ký hành trình GPS.');
       return true;
     } catch (_) {
       setPermissionStatus('denied');
-      setStatusMsg('Không thể lấy quyền hoặc tín hiệu vị trí từ thiết bị.');
+      showStatus(
+        'Không thể lấy quyền hoặc tín hiệu vị trí từ thiết bị.',
+        'error'
+      );
       return false;
     }
-  }, []);
+  }, [showStatus]);
 
   // Xin quyền vị trí lần đầu khi mở ứng dụng
   useEffect(() => {
@@ -140,13 +176,23 @@ export default function App() {
               timeLabel: formatTime(loc.timestamp),
             };
             if (lastCoordRef.current) {
-              const delta = haversineDistanceMeters(lastCoordRef.current, nextCoord);
+              const delta = haversineDistanceMeters(
+                lastCoordRef.current,
+                nextCoord
+              );
               // Lọc nhiễu GPS nhỏ hơn 1.5m khi đứng yên
               if (delta >= 1.5) {
                 setTotalDistance((prev) => prev + delta);
               }
             }
             lastCoordRef.current = nextCoord;
+            if (pathPointsRef.current.length >= MAX_PATH_POINTS) {
+              pathPointsRef.current.shift();
+            }
+            pathPointsRef.current.push({
+              latitude: nextCoord.latitude,
+              longitude: nextCoord.longitude,
+            });
             setCurrentLocation(nextCoord);
             setPointsCount((prev) => prev + 1);
           }
@@ -156,7 +202,9 @@ export default function App() {
         } else {
           watchSubRef.current = sub;
         }
-      } catch (_) {}
+      } catch (_) {
+        showStatus('Không thể khởi chạy theo dõi vị trí GPS.', 'error');
+      }
     };
 
     startWatcher();
@@ -164,7 +212,23 @@ export default function App() {
       cancelled = true;
       stopWatcher();
     };
-  }, [isTracking, permissionStatus, appState]);
+  }, [isTracking, permissionStatus, appState, showStatus]);
+
+  const persistTrips = useCallback(
+    async (nextTrips) => {
+      try {
+        await AsyncStorage.setItem(
+          TRIPS_STORAGE_KEY,
+          JSON.stringify(nextTrips)
+        );
+        return true;
+      } catch (_) {
+        showStatus('Lỗi khi lưu lịch sử hành trình vào AsyncStorage.', 'error');
+        return false;
+      }
+    },
+    [showStatus]
+  );
 
   const handleStartTrip = async () => {
     if (permissionStatus !== 'granted') {
@@ -173,10 +237,19 @@ export default function App() {
     }
     lastCoordRef.current = currentLocation;
     tripStartTimeRef.current = formatTime();
+    pathPointsRef.current = currentLocation
+      ? [
+          {
+            latitude: currentLocation.latitude,
+            longitude: currentLocation.longitude,
+          },
+        ]
+      : [];
     setTotalDistance(0);
+    setElapsedSeconds(0);
     setPointsCount(currentLocation ? 1 : 0);
     setIsTracking(true);
-    setStatusMsg('▶ Đang theo dõi vị trí khi ứng dụng hoạt động...');
+    showStatus('▶ Đang theo dõi vị trí khi ứng dụng hoạt động...');
   };
 
   const handleStopTrip = async () => {
@@ -186,30 +259,44 @@ export default function App() {
       watchSubRef.current = null;
     }
 
-    const endCoord = currentLocation || { latitude: 0, longitude: 0 };
+    if (!currentLocation) {
+      showStatus(
+        'Chưa thu được tọa độ GPS hợp lệ nào để lưu hành trình.',
+        'error'
+      );
+      return;
+    }
+
+    const avgSpeedKmh = calculateAvgSpeedKmh(totalDistance, elapsedSeconds);
     const newTrip = {
       id: `TRIP-${Date.now()}`,
       dateLabel: getDateLabel(),
       startTime: tripStartTimeRef.current || formatTime(),
       endTime: formatTime(),
+      durationSeconds: elapsedSeconds,
+      avgSpeedKmh,
       distanceMeters: totalDistance,
       pointsCount: Math.max(pointsCount, 1),
+      startCoord: pathPointsRef.current[0] || {
+        latitude: currentLocation.latitude,
+        longitude: currentLocation.longitude,
+      },
       lastCoord: {
-        latitude: endCoord.latitude,
-        longitude: endCoord.longitude,
+        latitude: currentLocation.latitude,
+        longitude: currentLocation.longitude,
       },
     };
 
-    const nextTrips = [newTrip, ...trips];
-    setTrips(nextTrips);
-    try {
-      await AsyncStorage.setItem(TRIPS_STORAGE_KEY, JSON.stringify(nextTrips));
-    } catch (_) {}
+    const updatedTrips = [newTrip, ...tripsRef.current];
+    tripsRef.current = updatedTrips;
+    setTrips(updatedTrips);
+    const saved = await persistTrips(updatedTrips);
+    if (!saved) return;
 
     const doneText = `■ Đã kết thúc và lưu hành trình (${formatDistance(
       totalDistance
-    )}).`;
-    setStatusMsg(doneText);
+    )} · ${formatDuration(elapsedSeconds)}).`;
+    showStatus(doneText);
     if (Platform.OS !== 'web') {
       Alert.alert('Đã lưu hành trình', doneText);
     }
@@ -217,32 +304,77 @@ export default function App() {
 
   const handleCopyCurrent = async () => {
     if (!currentLocation) {
-      setStatusMsg('Chưa có tọa độ để sao chép.');
+      showStatus('Chưa có tọa độ để sao chép.', 'error');
       return;
     }
     const shareText = `[GPSApp] Tọa độ: ${currentLocation.latitude.toFixed(
       6
     )}, ${currentLocation.longitude.toFixed(6)} | Độ chính xác: ±${Math.round(
       currentLocation.accuracy || 0
-    )}m | Quãng đường: ${formatDistance(totalDistance)} | Lúc ${
-      currentLocation.timeLabel
-    }`;
+    )}m | Quãng đường: ${formatDistance(totalDistance)} | Thời lượng: ${formatDuration(
+      elapsedSeconds
+    )} | Lúc ${currentLocation.timeLabel}`;
     try {
       await Clipboard.setStringAsync(shareText);
-    } catch (_) {}
-    setStatusMsg('✓ Đã sao chép thông tin hành trình vào Clipboard để chia sẻ.');
+      showStatus('✓ Đã sao chép thông tin hành trình vào Clipboard để chia sẻ.');
+    } catch (_) {
+      showStatus('Không thể sao chép vào Clipboard.', 'error');
+    }
   };
 
   const handleCopyTrip = async (trip) => {
     const shareText = `[GPSApp - Nhật ký ${trip.dateLabel}] ${trip.startTime} → ${
       trip.endTime
-    } | Quãng đường: ${formatDistance(trip.distanceMeters)} | Điểm cuối: ${trip.lastCoord.latitude.toFixed(
+    } (${formatDuration(trip.durationSeconds)}) | Quãng đường: ${formatDistance(
+      trip.distanceMeters
+    )} | Điểm cuối: ${trip.lastCoord.latitude.toFixed(
       5
-    )}, ${trip.lastCoord.longitude.toFixed(5)}`;
+    )}, ${trip.lastCoord.longitude.toFixed(5)} | Bản đồ: ${buildGoogleMapsUrl(
+      trip.lastCoord.latitude,
+      trip.lastCoord.longitude
+    )}`;
     try {
       await Clipboard.setStringAsync(shareText);
-    } catch (_) {}
-    setStatusMsg('✓ Đã sao chép chi tiết hành trình vào Clipboard.');
+      showStatus('✓ Đã sao chép chi tiết hành trình (kèm link bản đồ).');
+    } catch (_) {
+      showStatus('Không thể sao chép vào Clipboard.', 'error');
+    }
+  };
+
+  const handleOpenMap = async (coord) => {
+    const url = buildGoogleMapsUrl(coord.latitude, coord.longitude);
+    try {
+      await Linking.openURL(url);
+    } catch (_) {
+      showStatus('Không thể mở ứng dụng bản đồ trên thiết bị này.', 'error');
+    }
+  };
+
+  const handleDeleteTrip = (targetTrip) => {
+    const performDelete = async () => {
+      const updatedTrips = tripsRef.current.filter(
+        (item) => item.id !== targetTrip.id
+      );
+      tripsRef.current = updatedTrips;
+      setTrips(updatedTrips);
+      const saved = await persistTrips(updatedTrips);
+      if (saved) {
+        showStatus(`✕ Đã xóa hành trình ngày ${targetTrip.dateLabel}.`);
+      }
+    };
+
+    if (Platform.OS === 'web') {
+      performDelete();
+      return;
+    }
+    Alert.alert(
+      'Xác nhận xóa',
+      `Xóa hành trình ngày ${targetTrip.dateLabel} (${targetTrip.startTime} → ${targetTrip.endTime})?`,
+      [
+        { text: 'Hủy bỏ', style: 'cancel' },
+        { text: 'Xóa', style: 'destructive', onPress: performDelete },
+      ]
+    );
   };
 
   const handleClearTrips = () => {
@@ -250,8 +382,10 @@ export default function App() {
       setTrips([]);
       try {
         await AsyncStorage.removeItem(TRIPS_STORAGE_KEY);
-      } catch (_) {}
-      setStatusMsg('Đã xóa toàn bộ lịch sử hành trình.');
+        showStatus('Đã xóa toàn bộ lịch sử hành trình.');
+      } catch (_) {
+        showStatus('Lỗi khi xóa dữ liệu lịch sử trong AsyncStorage.', 'error');
+      }
     };
 
     if (Platform.OS === 'web') {
@@ -269,16 +403,18 @@ export default function App() {
       <StatusBar barStyle="light-content" backgroundColor="#0F172A" />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Header isTracking={isTracking} />
+        <Header isTracking={isTracking} appState={appState} />
 
         <View style={styles.bodyWrap}>
           <TrackerCard
             permissionStatus={permissionStatus}
             currentLocation={currentLocation}
             totalDistance={totalDistance}
+            elapsedSeconds={elapsedSeconds}
             pointsCount={pointsCount}
             isTracking={isTracking}
-            statusMsg={statusMsg}
+            statusMsg={status.text}
+            statusType={status.type}
             onRequestPermission={requestLocationPermission}
             onStartTrip={handleStartTrip}
             onStopTrip={handleStopTrip}
@@ -288,6 +424,8 @@ export default function App() {
           <TripHistoryCard
             trips={trips}
             onCopyTrip={handleCopyTrip}
+            onOpenMap={handleOpenMap}
+            onDeleteTrip={handleDeleteTrip}
             onClearTrips={handleClearTrips}
           />
         </View>

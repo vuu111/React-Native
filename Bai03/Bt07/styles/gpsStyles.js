@@ -86,6 +86,10 @@ export default StyleSheet.create({
     backgroundColor: 'rgba(148, 163, 184, 0.2)',
     borderColor: '#94A3B8',
   },
+  trackingPaused: {
+    backgroundColor: 'rgba(245, 158, 11, 0.2)',
+    borderColor: '#FBBF24',
+  },
   trackingDot: {
     width: 7,
     height: 7,
@@ -102,10 +106,12 @@ export default StyleSheet.create({
     fontWeight: '600',
     color: '#E2E8F0',
   },
-  headerMeta: {
-    fontSize: 11.5,
-    color: '#94A3B8',
+  headerMetaRow: {
     marginTop: 3,
+  },
+  headerMeta: {
+    fontSize: 11,
+    color: '#94A3B8',
   },
 
   bodyWrap: {
@@ -272,10 +278,17 @@ export default StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 11,
   },
+  statusErrorStrip: {
+    backgroundColor: '#FEF2F2',
+    borderLeftColor: '#EF4444',
+  },
   statusStripText: {
     fontSize: 12,
     fontWeight: '700',
     color: '#1E293B',
+  },
+  statusErrorText: {
+    color: '#991B1B',
   },
 
   // History List
@@ -293,6 +306,36 @@ export default StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '700',
     color: '#EF4444',
+  },
+  summaryStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  summaryCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  summaryDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: '#E2E8F0',
+  },
+  summaryVal: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  summaryLbl: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: '#64748B',
+    marginTop: 2,
   },
   tripItem: {
     backgroundColor: '#F8FAFC',
@@ -332,8 +375,12 @@ export default StyleSheet.create({
     marginBottom: 8,
     lineHeight: 17,
   },
+  tripActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
   tripCopyBtn: {
-    alignSelf: 'flex-start',
     backgroundColor: '#E0F2FE',
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -343,6 +390,28 @@ export default StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '700',
     color: '#0369A1',
+  },
+  tripMapBtn: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  tripMapText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#166534',
+  },
+  tripDeleteBtn: {
+    backgroundColor: '#FEE2E2',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  tripDeleteText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#B91C1C',
   },
   emptyHistory: {
     textAlign: 'center',

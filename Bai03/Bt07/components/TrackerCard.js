@@ -1,24 +1,31 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Linking } from 'react-native';
-import { formatDistance } from '../utils/geoUtils';
+import {
+  calculateAvgSpeedKmh,
+  formatDistance,
+  formatDuration,
+} from '../utils/geoUtils';
 import styles from '../styles/gpsStyles';
 
 /**
- * TrackerCard — Hiển thị tọa độ, độ chính xác, quãng đường, điều khiển Bắt đầu/Kết thúc & xử lý từ chối quyền
+ * TrackerCard — Hiển thị tọa độ, độ chính xác, thời lượng, tốc độ TB, quãng đường & xử lý từ chối quyền
  */
 export default function TrackerCard({
   permissionStatus,
   currentLocation,
   totalDistance,
+  elapsedSeconds,
   pointsCount,
   isTracking,
   statusMsg,
+  statusType,
   onRequestPermission,
   onStartTrip,
   onStopTrip,
   onCopyCurrent,
 }) {
   const isDenied = permissionStatus === 'denied';
+  const avgSpeedKmh = calculateAvgSpeedKmh(totalDistance, elapsedSeconds);
 
   return (
     <View style={styles.card}>
@@ -46,7 +53,8 @@ export default function TrackerCard({
             Chưa được cấp quyền truy cập vị trí
           </Text>
           <Text style={styles.deniedDesc}>
-            Bạn đã từ chối quyền GPS. Vui lòng cấp lại quyền vị trí hoặc mở phần Cài đặt thiết bị để sử dụng chức năng theo dõi hành trình.
+            Bạn đã từ chối quyền GPS. Vui lòng cấp lại quyền vị trí hoặc mở phần
+            Cài đặt thiết bị để sử dụng chức năng theo dõi hành trình.
           </Text>
           <View style={styles.deniedActions}>
             <TouchableOpacity
@@ -78,7 +86,9 @@ export default function TrackerCard({
         <View style={styles.metricBox}>
           <Text style={styles.metricLabel}>Kinh độ (Longitude)</Text>
           <Text style={styles.metricValue}>
-            {currentLocation ? currentLocation.longitude.toFixed(6) : '--.------'}
+            {currentLocation
+              ? currentLocation.longitude.toFixed(6)
+              : '--.------'}
           </Text>
         </View>
 
@@ -108,6 +118,18 @@ export default function TrackerCard({
         <View style={styles.metricBox}>
           <Text style={styles.metricLabel}>Số điểm tọa độ</Text>
           <Text style={styles.metricValue}>{pointsCount} điểm</Text>
+        </View>
+
+        <View style={styles.metricBox}>
+          <Text style={styles.metricLabel}>Thời lượng hành trình</Text>
+          <Text style={styles.metricValue}>
+            {formatDuration(elapsedSeconds)}
+          </Text>
+        </View>
+
+        <View style={styles.metricBox}>
+          <Text style={styles.metricLabel}>Tốc độ trung bình</Text>
+          <Text style={styles.metricValue}>{avgSpeedKmh.toFixed(1)} km/h</Text>
         </View>
       </View>
 
@@ -140,8 +162,20 @@ export default function TrackerCard({
       </View>
 
       {statusMsg ? (
-        <View style={styles.statusStrip}>
-          <Text style={styles.statusStripText}>{statusMsg}</Text>
+        <View
+          style={[
+            styles.statusStrip,
+            statusType === 'error' && styles.statusErrorStrip,
+          ]}
+        >
+          <Text
+            style={[
+              styles.statusStripText,
+              statusType === 'error' && styles.statusErrorText,
+            ]}
+          >
+            {statusMsg}
+          </Text>
         </View>
       ) : null}
     </View>
